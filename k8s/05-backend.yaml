@@ -17,8 +17,8 @@ spec:
     spec:
       containers:
         - name: backend
-          image: bitcrafter3/bookstore-backend:latest
-          imagePullPolicy: Always
+          image: bookstore-backend:latest
+          imagePullPolicy: IfNotPresent
           ports:
             - { name: http, containerPort: 3000 }
           env:

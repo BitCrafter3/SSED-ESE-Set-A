@@ -7,8 +7,11 @@ kind: ClusterRole
 metadata: { name: bookstore-prometheus }
 rules:
   - apiGroups: [""]
-    resources: [services, endpoints, pods, nodes, nodes/proxy]
+    resources: [services, endpoints, pods, nodes]
     verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [nodes/proxy]
+    verbs: [get]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -31,10 +34,7 @@ kind: ClusterRole
 metadata: { name: bookstore-kube-state-metrics }
 rules:
   - apiGroups: [""]
-    resources: [pods, nodes, namespaces, services]
-    verbs: [list, watch]
-  - apiGroups: [apps]
-    resources: [deployments, replicasets, statefulsets]
+    resources: [pods]
     verbs: [list, watch]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -88,7 +88,7 @@ spec:
       serviceAccountName: prometheus
       containers:
         - name: prometheus
-          image: prom/prometheus:v2.55.1
+          image: prom/prometheus:v3.17.0
           args: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus]
           ports: [{ name: http, containerPort: 9090 }]
           volumeMounts:
@@ -142,7 +142,7 @@ data:
       - orgId: 1
         name: bookstore-alerts
         folder: Online Bookstore
-        interval: 15s
+        interval: 10s
         rules:
           - uid: bookstore-5xx-rate
             title: Bookstore HTTP 5xx rate above 5%
@@ -150,18 +150,34 @@ data:
             data:
               - refId: A
                 datasourceUid: prometheus
-                relativeTimeRange: { from: 300, to: 0 }
+                relativeTimeRange:
+                  from: 300
+                  to: 0
                 model:
-                  expr: "(sum(rate(http_requests_total{namespace=\"bookstore\",status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total{namespace=\"bookstore\"}[5m])), 0.001)) * 100 > 5 and sum(rate(http_requests_total{namespace=\"bookstore\"}[5m])) > 0.1"
+                  datasource:
+                    type: prometheus
+                    uid: prometheus
+                  editorMode: code
+                  expr: |
+                    (
+                      sum(rate(http_requests_total{namespace="bookstore",status_code=~"5.."}[5m]))
+                      / clamp_min(sum(rate(http_requests_total{namespace="bookstore"}[5m])), 0.001)
+                    ) * 100 > 5
+                    and sum(rate(http_requests_total{namespace="bookstore"}[5m])) > 0.1
                   instant: true
+                  intervalMs: 1000
+                  maxDataPoints: 43200
                   refId: A
+                  range: false
             for: 2m
-            noDataState: Normal
+            noDataState: OK
             execErrState: Error
-            labels: { severity: warning }
+            labels:
+              severity: warning
+              service: online-bookstore
             annotations:
               summary: Online Bookstore HTTP 5xx rate is above 5%
-              description: 5xx percentage is over 5 with at least 0.1 requests per second for two minutes.
+              description: More than 5% of requests returned HTTP 5xx for at least two minutes, with over 0.1 requests/second.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -174,7 +190,7 @@ spec:
     spec:
       containers:
         - name: grafana
-          image: grafana/grafana:11.4.0
+          image: grafana/grafana:13.4.0
           ports: [{ name: http, containerPort: 3000 }]
           env:
             - name: GF_SECURITY_ADMIN_USER
