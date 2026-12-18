@@ -1,7 +1,7 @@
 # Online Bookstore — SSED End Semester Examination Report
 
-**Student:** [Student name]
-**University roll number:** [Roll number]
+**Student:** SATWIK SHAW
+**University roll number:** 202401100300217
 **Course / paper:** Software Systems Engineering and DevOps (SSED), Set A
 **Repository:** [BitCrafter3/SSED-ESE-Set-A](https://github.com/BitCrafter3/SSED-ESE-Set-A)
 **Date:** 18 December 2026
@@ -82,11 +82,10 @@ Open `http://localhost:8080`. Forward Prometheus and Grafana with `kubectl port-
 
 ## Limitations and pending submission items
 
-- Student name and roll number remain placeholders for the student to fill in.
 - The order API has no retrieval endpoint; the persistence query is available as text rather than a screenshot.
 - The Kubernetes resource screenshot is missing, as detailed above.
-- The official fork is `BitCrafter3/SSED-ESE-Set-A`; the intended instructor target is `atindeRR/SSED-ESE-Set-A`. Pull request creation and Moodle submission must be confirmed from the final GitHub state.
+- The official fork is `BitCrafter3/SSED-ESE-Set-A`; PR #268 targets `atindeRR/SSED-ESE-Set-A`. Submit both URLs and the required project files through Moodle.
 
 ## Conclusion
 
-The bookstore was deployed and its database persistence, observability, dashboard, and managed 5xx alert were verified in Minikube. Available evidence and known gaps are documented for review. Complete the student details, verify the final commit/PR URLs, and submit the fork, PR, source/configuration, and evidence through Moodle.
+The bookstore was deployed and its database persistence, observability, dashboard, and managed 5xx alert were verified in Minikube. Available evidence and known gaps are documented for review. Submit the fork, PR, source/configuration, report, and evidence through Moodle.
